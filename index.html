@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>△先生ポスト📮</title>
+<meta property="og:title" content="△先生ポスト📮">
+<meta name="twitter:title" content="△先生ポスト📮">
+<meta name="description" content="△についての質問を投函すると、先生が持ち帰ってお手紙で答えてくれる通信教育型ポスト。">
+<style>
+  :root{
+    --paper:#fdf6e9; --card:#fffdf7; --ink:#3d3225; --muted:#8a7a63;
+    --line:#e6d9bd; --accent:#c96f3b; --accent-soft:#f7e3cd;
+    --green:#5d7d4f; --blue:#3f6d8e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+    font-size:17px; line-height:1.75;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 60px;}
+  header{text-align:center; padding:18px 0 6px;}
+  header h1{margin:0; font-size:32px; letter-spacing:.04em;}
+  header p{margin:10px auto 0; max-width:560px; color:var(--muted); font-size:15px;}
+  h2{font-size:20px; margin:34px 0 12px; border-bottom:2px dashed var(--line); padding-bottom:6px;}
+  .teachers{display:flex; gap:14px; flex-wrap:wrap;}
+  .teacher{
+    flex:1 1 260px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:16px; display:flex; gap:14px; align-items:center;
+    box-shadow:0 2px 6px rgba(120,90,40,.08);
+  }
+  .teacher img{width:88px; height:88px; border-radius:12px; image-rendering:pixelated; flex:none;}
+  .teacher .name{font-weight:bold; font-size:19px;}
+  .teacher .desc{font-size:14px; color:var(--muted); line-height:1.6;}
+  .teacher .kuchiguse{font-size:14px; color:var(--accent);}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(120,90,40,.08);
+  }
+  label{display:block; font-weight:bold; font-size:15px; margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  input[type=text], textarea{
+    width:100%; font:inherit; font-size:16px; padding:10px 12px;
+    border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);
+  }
+  textarea{min-height:110px; resize:vertical;}
+  .choices{display:flex; gap:8px; flex-wrap:wrap;}
+  .choices button{
+    font:inherit; font-size:15px; padding:8px 14px; border-radius:999px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
+  }
+  .choices button.selected{background:var(--accent-soft); border-color:var(--accent); font-weight:bold;}
+  .submit{
+    display:block; width:100%; margin-top:20px; font:inherit; font-size:18px; font-weight:bold;
+    padding:14px; border:none; border-radius:12px; background:var(--accent); color:#fff; cursor:pointer;
+  }
+  .submit:disabled{opacity:.55; cursor:default;}
+  .notice{
+    margin-top:14px; padding:12px 14px; border-radius:10px; font-size:15px; display:none;
+  }
+  .notice.ok{display:block; background:#eef4e6; border:1px solid #c9dcb4; color:var(--green);}
+  .notice.err{display:block; background:#fbeae6; border:1px solid #efc4b8; color:#a4442a;}
+  .thread-head{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; color:var(--muted);}
+  .thread-head .student{font-weight:bold; color:var(--ink); font-size:16px;}
+  .badge{
+    font-size:13px; padding:2px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent);
+  }
+  .badge.waiting{background:#eef0e4; color:var(--muted);}
+  .question{margin:10px 0 0; white-space:pre-wrap; word-break:break-word;}
+  .letter{
+    margin-top:14px; padding:16px; background:#fff8ec; border:1px solid var(--line);
+    border-radius:12px; white-space:pre-wrap; word-break:break-word;
+  }
+  .letter-title{font-weight:bold; color:var(--accent); margin-bottom:8px; white-space:normal;}
+  .check{margin-top:16px; padding-top:14px; border-top:1px dashed var(--line);}
+  .check p{margin:0 0 10px; font-weight:bold;}
+  .check .choices button{font-size:16px; padding:10px 16px;}
+  .note-area{margin-top:12px; display:none;}
+  .note-area.open{display:block;}
+  .note-area textarea{min-height:80px;}
+  .small-btn{
+    font:inherit; font-size:15px; font-weight:bold; padding:10px 18px; margin-top:10px;
+    border:none; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer;
+  }
+  .small-btn:disabled{opacity:.55; cursor:default;}
+  .ghost-btn{
+    font:inherit; font-size:15px; padding:10px 14px; margin-top:10px; margin-left:8px;
+    border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--muted); cursor:pointer;
+  }
+  .told{margin-top:14px; color:var(--green); font-size:15px;}
+  .reply-view{
+    margin-top:14px; padding:12px 14px; background:#f2f6ee; border:1px solid #d5e2c6;
+    border-radius:12px; white-space:pre-wrap; word-break:break-word; font-size:15px;
+  }
+  .empty,.loading{color:var(--muted); text-align:center; padding:24px 0;}
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>△先生ポスト📮</h1>
+    <p>△についての質問を投函すると、先生が持ち帰って、驚くようなお手紙で答えてくれる通信教育型ポストだよ。返事は急がないでね。先生からは催促しないよ。</p>
+  </header>
+
+  <h2>先生紹介</h2>
+  <div class="teachers">
+    <div class="teacher">
+      <img src="data:image/jpeg;base64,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" alt="タコ先生">
+      <div>
+        <div class="name">🐙タコ先生</div>
+        <div class="desc">ゆるく広げる。例え話多め。</div>
+        <div class="kuchiguse">｢〜だよね｣</div>
+      </div>
+    </div>
+    <div class="teacher">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBYRXhpZgAATU0AKgAAAAgAAgESAAMAAAABAAEAAIdpAAQAAAABAAAAJgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAABAKADAAQAAAABAAABAAAAAAD/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwABAQEBAQECAQECAwICAgMEAwMDAwQGBAQEBAQGBwYGBgYGBgcHBwcHBwcHCAgICAgICQkJCQkLCwsLCwsLCwsL/9sAQwECAgIDAwMFAwMFCwgGCAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL/90ABAAQ/9oADAMBAAIRAxEAPwDx+iiiviz8XCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Q8fooor4s/FwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0fH6KKK+LPxcKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/9Lx+iiiviz8XCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/T8fooor4s/FwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/1PH6KKK+LPxcKKKKACiiigAooooAKKKKACiiv5169TLct+t83vWtbpfe/muxrSpc9wor/VYor7L6z5H2f9gf9Pfw/wCCf5U9Ff6rFFH1nyD+wP8Ap7+H/BP8qeiv9Viij6z5B/YH/T38P+Cf5U9Ff6rFFH1nyD+wP+nv4f8ABP8AKnor/VYoo+s+Qf2B/wBPfw/4J/lT0V/qsV/lT1rSq89zzcwy/wCq8vvXvfpbb5s/ooooor80PmQooooAKKKKACiiigD/1fH6KKK+LPxcKKKKACiiigAooooAKKK/nXr1Mty363ze9a1ul97+a7GtKlz3Cv8AVYoor62rV57H6Ll+X/Veb3r3t0tt82FFFFZHpBRRRQAUUUUAFFFFABRRXxPUylYuEOYK/wA3+v8ASAr/ADf66MF1PnuJ/wDl18/0P6KKKKK/PT4EKKKKACiiigAooooA/9bx+iiiviz8XCiiigAooooAKKKKACv516/oor+devqOG/8Al78v1OrDdT/SAooorsP14KKKKACiiigAooooAKKKKAPlevqivlevqitJgFf5v9f6QFf5v9dWC6nyvE//AC6+f6H9FFFFFfnp8CFFFFABRRRQAUUUUAf/1/H6KKK+LPxcKKKKACiiigAoor+devUy3LfrfN71rW6X3v5rsa0qXPc/oor+dev6KK/nXr1OG/8Al78v1NcN1P8ASAooorsP14/zf6/2gK/xf6/2gK7cdvE+V4Z2q/L9T+f+iiiuI+qP83+v9oCv8X+v9oCu3HbxPleGdqvy/U/n/oooriPqj5Xr6or5Xr6orSYBX+b/AF/pAV/m/wBdWC6nyvE//Lr5/of0UUUUV+enwIUUUUAFFFFABRRRQB//0PH6KKK+LPxcKKKKACiiigAr+dev6KKK9TLcy+qc3u3vbrba/k+5rSq8lwr+deiivqMty36pze9e9ultr+b7nVSpclz/AEgKKKK5z9ZP6AKK/n/ooAKKKKAP6AKK/n/ooAKKKKAPlevqivlevqitJgFf5v8ARRXo0aPs76nwGZ5n9c5fdta/W+9vJdj+iiiv516/oor4rMst+qcvvXvfpba3m+583VpclgoooryzIKKKKACiiigD/9Hx+iiiviz8XCiiigAooooAKKKKACv516/oor+devqOG/8Al78v1OrDdT/SAooorsP14KKKKAP83+iiivcPys/0gKKKK8M/VAooooA+V6+qK+V6+qK0mAV/m/0V/RRUYzGfULac3N8tvv7n53nGcfWfZ/u7Wv19PIK/nXr+iiivnstzL6pze7e9uttr+T7ngUqvJcKKKK8syCiiigAooooA/9Lx+iiiviz8XCiiigAooooAKKKKACv516/ooor1MtzL6pze7e9uttr+T7mtKryXP6WKK/zf6K+u+pf3z7n/AFn/AOnP4/8AAP8ASAor/N/oo+pf3w/1n/6c/j/wD/SAor/N/oo+pf3w/wBZ/wDpz+P/AAD/AEgKK/zf6KPqX98P9Z/+nP4/8A/0gKK/zf6KPqX98P8AWf8A6c/j/wAA/vYr+Ceiv6KK5MdjvqPL7vNzedtvv7ni5xnH1n2f7u1r9fTyCiiiviD5sKKKKACiiigAooooAKKKKAP/0/H6KKK+LPxcKKKKACiiigAooooAKKKKACiivl+uHG436vbS9yoxuFfjvRRX3mQZB/Zntf3vNzW6Wta/m+53whyn7EUUUV+MnMFFFfjvX0WQZB/aftf3vLy26Xve/muxcIcwV+xFfjvX7EV9Fx//AMw3/b3/ALaXV6BRRX1BXxOCwX1i+trHPKVgooor6oxCiiigAooooAKKKKACiiigD//U8fooor4s/FwooooAKKKKACiiigAoor5frhxuN+r20vcqMbhRRRXypsFFFFABRRRQAUUUUAFFFfUFd2CwX1i+trEylYKKKK+qMQooooAKKKKACiiigAooooAKKKKAP//V8fooor4s/FwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/1vH6KKK+LPxcKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/9k=" alt="ハコ先生">
+      <div>
+        <div class="name">📦ハコ先生</div>
+        <div class="desc">きっちり整理。定義と順番。</div>
+        <div class="kuchiguse">｢整理して答えるね｣</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>質問を投函する</h2>
+  <div class="card">
+    <label for="studentName">名前</label>
+    <input type="text" id="studentName" maxlength="49" placeholder="生徒の名前">
+    <label>△の知識量</label>
+    <div class="choices" id="levelChoices">
+      <button type="button" data-value="beginner" class="selected">はじめて</button>
+      <button type="button" data-value="some">少し知ってる</button>
+      <button type="button" data-value="deep">かなり知ってる</button>
+    </div>
+    <label>先生</label>
+    <div class="choices" id="teacherChoices">
+      <button type="button" data-value="any" class="selected">🎒おまかせ</button>
+      <button type="button" data-value="octopus">🐙タコ先生</button>
+      <button type="button" data-value="box">📦ハコ先生</button>
+    </div>
+    <label for="question">質問</label>
+    <textarea id="question" maxlength="1999" placeholder="△について聞きたいことを書いてね"></textarea>
+    <button class="submit" id="postBtn">📮 投函する</button>
+    <div class="notice" id="postNotice"></div>
+  </div>
+
+  <h2>ポストの中</h2>
+  <div id="threadList"><div class="loading">読み込み中…</div></div>
+
+  <footer>△先生ポスト — 続きは気が向いたときに。</footer>
+</div>
+
+<script>
+"use strict";
+var API_KEY = "AIzaSyCj1k6Afky2WvmiZ7gljlENh6M95K0Xths";
+var BASE = "https://firestore.googleapis.com/v1/projects/delta-sensei-post/databases/(default)/documents";
+
+var TEACHER_LABEL = { octopus: "🐙タコ先生", box: "📦ハコ先生", any: "🎒おまかせ" };
+var LEVEL_LABEL = { beginner: "はじめて", some: "少し知ってる", deep: "かなり知ってる" };
+var STATUS_LABEL = {
+  waiting: "持ち帰り中",
+  answered: "お手紙が届いた",
+  understood: "よく分かった",
+  partial: "先生に伝えたよ",
+  lost: "先生に伝えたよ",
+  replied: "返信投函済み・持ち帰り中"
+};
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function strField(v) { return { stringValue: String(v) }; }
+function getStr(fields, key) {
+  var f = fields && fields[key];
+  return f && typeof f.stringValue === "string" ? f.stringValue : "";
+}
+function getInt(fields, key) {
+  var f = fields && fields[key];
+  return f && f.integerValue != null ? parseInt(f.integerValue, 10) : null;
+}
+function getTime(fields, key) {
+  var f = fields && fields[key];
+  return f && f.timestampValue ? f.timestampValue : "";
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+function apiError(res) {
+  return res.json().catch(function () { return null; }).then(function (body) {
+    var msg = body && body.error && body.error.message ? body.error.message : ("HTTP " + res.status);
+    throw new Error(msg);
+  });
+}
+
+/* ---------- 選択ボタン ---------- */
+function setupChoices(id) {
+  var box = document.getElementById(id);
+  box.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    box.querySelectorAll("button").forEach(function (b) { b.classList.remove("selected"); });
+    btn.classList.add("selected");
+  });
+}
+function choiceValue(id) {
+  var sel = document.querySelector("#" + id + " button.selected");
+  return sel ? sel.getAttribute("data-value") : "";
+}
+setupChoices("levelChoices");
+setupChoices("teacherChoices");
+
+/* ---------- 投函 ---------- */
+var postBtn = document.getElementById("postBtn");
+var postNotice = document.getElementById("postNotice");
+function showNotice(kind, text) {
+  postNotice.className = "notice " + kind;
+  postNotice.textContent = text;
+}
+postBtn.addEventListener("click", function () {
+  var name = document.getElementById("studentName").value.trim();
+  var question = document.getElementById("question").value.trim();
+  if (!name) { showNotice("err", "名前を書いてね。"); return; }
+  if (!question) { showNotice("err", "質問を書いてね。"); return; }
+  postBtn.disabled = true;
+  showNotice("", "");
+  postNotice.className = "notice";
+  var body = { fields: {
+    studentName: strField(name),
+    level: strField(choiceValue("levelChoices")),
+    teacher: strField(choiceValue("teacherChoices")),
+    question: strField(question),
+    status: strField("waiting"),
+    createdAt: { timestampValue: new Date().toISOString() },
+    round: { integerValue: "1" }
+  }};
+  fetch(BASE + "/threads?key=" + API_KEY, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function (res) {
+    if (!res.ok) return apiError(res);
+    return res.json();
+  }).then(function () {
+    document.getElementById("question").value = "";
+    showNotice("ok", "📮 投函できたよ。先生が持ち帰りました。お手紙が届くまで、のんびり待ってね。");
+    loadThreads();
+  }).catch(function (err) {
+    showNotice("err", "投函できなかったみたい（" + err.message + "）。少し待って、もう一度試してね。");
+  }).finally(function () { postBtn.disabled = false; });
+});
+
+/* ---------- 一覧 ---------- */
+var threadList = document.getElementById("threadList");
+var threads = [];
+
+function loadThreads() {
+  fetch(BASE + "/threads?key=" + API_KEY + "&pageSize=100")
+    .then(function (res) {
+      if (!res.ok) return apiError(res);
+      return res.json();
+    })
+    .then(function (data) {
+      var docs = data.documents || [];
+      threads = docs.map(function (doc) {
+        return { id: doc.name.split("/").pop(), fields: doc.fields || {} };
+      });
+      threads.sort(function (a, b) {
+        return getTime(b.fields, "createdAt").localeCompare(getTime(a.fields, "createdAt"));
+      });
+      renderThreads();
+    })
+    .catch(function (err) {
+      threadList.innerHTML = '<div class="empty">ポストの中を読めなかったみたい（' + esc(err.message) + '）。少し待って再読み込みしてね。</div>';
+    });
+}
+
+function patchThread(id, fields) {
+  var mask = Object.keys(fields).map(function (k) {
+    return "updateMask.fieldPaths=" + encodeURIComponent(k);
+  }).join("&");
+  return fetch(BASE + "/threads/" + encodeURIComponent(id) + "?key=" + API_KEY + "&" + mask, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: fields })
+  }).then(function (res) {
+    if (!res.ok) return apiError(res);
+    return res.json();
+  });
+}
+
+function renderThreads() {
+  if (!threads.length) {
+    threadList.innerHTML = '<div class="empty">まだ投函はないよ。最初の質問をどうぞ。</div>';
+    return;
+  }
+  threadList.innerHTML = threads.map(renderThread).join("");
+  threads.forEach(bindThread);
+}
+
+function renderThread(t) {
+  var f = t.fields;
+  var status = getStr(f, "status") || "waiting";
+  var letter = getStr(f, "letter");
+  var understanding = getStr(f, "understanding");
+  var reply = getStr(f, "reply");
+  var round = getInt(f, "round");
+  var html = '<div class="card" id="thread-' + esc(t.id) + '">';
+  html += '<div class="thread-head">'
+    + '<span class="student">' + esc(getStr(f, "studentName")) + '</span>'
+    + '<span>' + esc(TEACHER_LABEL[getStr(f, "teacher")] || getStr(f, "teacher")) + '</span>'
+    + '<span>' + esc(LEVEL_LABEL[getStr(f, "level")] || "") + '</span>'
+    + (round && round > 1 ? '<span>' + round + '往復目</span>' : '')
+    + '<span class="badge' + (status === "waiting" ? " waiting" : "") + '">' + esc(STATUS_LABEL[status] || status) + '</span>'
+    + '<span>' + esc(fmtDate(getTime(f, "createdAt"))) + '</span>'
+    + '</div>';
+  html += '<p class="question">' + esc(getStr(f, "question")) + '</p>';
+
+  if (letter) {
+    html += '<div class="letter"><div class="letter-title">✉️ 先生からのお手紙</div>' + esc(letter) + '</div>';
+    if (reply) {
+      html += '<div class="reply-view">📮 返信：' + esc(reply) + '</div>';
+    }
+    if (!understanding) {
+      html += '<div class="check" data-role="check">'
+        + '<p>この説明で納得できた？</p>'
+        + '<div class="choices">'
+        + '<button type="button" data-act="understood">よく分かった</button>'
+        + '<button type="button" data-act="partial">ちょっとまだ</button>'
+        + '<button type="button" data-act="lost">全くわからない</button>'
+        + '</div>'
+        + '<div class="note-area" data-role="noteArea">'
+        + '<label>どこが、どうわからなかった？</label>'
+        + '<textarea data-role="note" placeholder="書けるときだけでいいよ。空のまま送っても大丈夫"></textarea>'
+        + '<button type="button" class="small-btn" data-act="sendPartial">先生に伝える</button>'
+        + '<button type="button" class="ghost-btn" data-act="cancelPartial">やめておく</button>'
+        + '</div>'
+        + '<div class="notice" data-role="notice"></div>'
+        + '</div>';
+    } else if (understanding === "understood" && !reply) {
+      html += '<div class="check" data-role="replyBox">'
+        + '<p>逆質問への答えや、続きの質問があったらどうぞ</p>'
+        + '<textarea data-role="replyText" placeholder="日常で見つけたらで大丈夫。急がなくていいよ"></textarea>'
+        + '<button type="button" class="small-btn" data-act="sendReply">📮 返信を投函する</button>'
+        + '<div class="notice" data-role="notice"></div>'
+        + '</div>';
+    } else {
+      html += '<div class="told">先生に伝えたよ。続きは気が向いたときに。</div>';
+    }
+  } else {
+    html += '<div class="told" style="color:var(--muted)">先生が持ち帰り中。お手紙を待ってね。</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function bindThread(t) {
+  var card = document.getElementById("thread-" + t.id);
+  if (!card) return;
+  var notice = card.querySelector('[data-role="notice"]');
+  function fail(err) {
+    if (notice) {
+      notice.className = "notice err";
+      notice.textContent = "送れなかったみたい（" + err.message + "）。少し待って、もう一度試してね。";
+    }
+  }
+  function busy(btn, on) { if (btn) btn.disabled = on; }
+
+  card.querySelectorAll("[data-act]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var act = btn.getAttribute("data-act");
+      if (act === "partial") {
+        var area = card.querySelector('[data-role="noteArea"]');
+        if (area) area.classList.add("open");
+        return;
+      }
+      if (act === "cancelPartial") {
+        var area2 = card.querySelector('[data-role="noteArea"]');
+        if (area2) area2.classList.remove("open");
+        return;
+      }
+      busy(btn, true);
+      var fields = null;
+      if (act === "understood") {
+        fields = { understanding: strField("understood"), status: strField("understood") };
+      } else if (act === "lost") {
+        fields = { understanding: strField("lost"), status: strField("lost") };
+      } else if (act === "sendPartial") {
+        var note = card.querySelector('[data-role="note"]').value.trim();
+        fields = {
+          understanding: strField("partial"),
+          understandingNote: strField(note),
+          status: strField("partial")
+        };
+      } else if (act === "sendReply") {
+        var text = card.querySelector('[data-role="replyText"]').value.trim();
+        if (!text) {
+          busy(btn, false);
+          if (notice) { notice.className = "notice err"; notice.textContent = "返信を書いてね。"; }
+          return;
+        }
+        fields = {
+          reply: strField(text),
+          replyAt: { timestampValue: new Date().toISOString() },
+          status: strField("replied")
+        };
+      }
+      if (!fields) { busy(btn, false); return; }
+      patchThread(t.id, fields).then(function () {
+        loadThreads();
+      }).catch(function (err) {
+        busy(btn, false);
+        fail(err);
+      });
+    });
+  });
+}
+
+loadThreads();
+</script>
+</body>
+</html>
