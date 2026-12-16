@@ -45,6 +45,7 @@
     border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);
   }
   textarea{min-height:110px; resize:vertical;}
+  input.passphrase{-webkit-text-security:disc;}
   .hint{font-size:13px; color:var(--muted); margin-top:6px; line-height:1.6;}
   .remember{
     display:flex; align-items:center; gap:8px; margin-top:16px;
@@ -160,7 +161,7 @@
       <label for="studentName">名前</label>
       <input type="text" id="studentName" maxlength="49" placeholder="生徒の名前" autocomplete="off">
       <label for="passphrase">合言葉</label>
-      <input type="password" id="passphrase" placeholder="自分だけの合言葉" autocomplete="off">
+      <input type="text" class="passphrase" id="passphrase" placeholder="自分だけの合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div class="hint">名前と合言葉の組み合わせが、あなたの郵便受けの鍵だよ。初めての人は、そのまま新しい郵便受けが始まるよ。合言葉を忘れると開けなくなるから、覚えていてね。</div>
       <label class="remember"><input type="checkbox" id="rememberMe">この端末に覚えさせる</label>
       <button class="submit" id="openBtn">📬 ポストを開く</button>
