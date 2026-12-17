@@ -182,6 +182,7 @@
         <button type="button" data-value="beginner" class="selected">はじめて</button>
         <button type="button" data-value="some">少し知ってる</button>
         <button type="button" data-value="deep">かなり知ってる</button>
+        <button type="button" data-value="pro">プロ</button>
       </div>
       <label>先生</label>
       <div class="choices" id="teacherChoices">
@@ -211,7 +212,7 @@ var AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
 var STORAGE_KEY = "delta-sensei-post-login";
 
 var TEACHER_LABEL = { octopus: "🐙タコ先生", box: "📦ハコ先生", any: "🎒おまかせ" };
-var LEVEL_LABEL = { beginner: "はじめて", some: "少し知ってる", deep: "かなり知ってる" };
+var LEVEL_LABEL = { beginner: "はじめて", some: "少し知ってる", deep: "かなり知ってる", pro: "プロ" };
 var STATUS_LABEL = {
   waiting: "先生が持ち帰り中",
   answered: "お手紙が届いた",
